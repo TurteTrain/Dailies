@@ -4,7 +4,6 @@ import Login from './loginPage/login.jsx'
 import Homepage from './homepage/homepage.jsx'
 import Entrypage from "./entrypage/entrypage.jsx";
 import { api } from './api.js'
-import './App.css'
 
 function App() {
     // user is the object returned by Django: {id, username, is_staff, spotify_connected}
@@ -54,15 +53,15 @@ function App() {
     }
 
     if (loading) {
-        return <div className="container"><p>Loading...</p></div>
+        return <div className="app-loading" role="status" aria-label="Loading"><div className="spinner" /></div>
     }
 
     return (
-        <div>
+        <>
             {user ? (<Homepage user={user} onLogout={logout} onUserDeletion={userDeletion} onAdminDeletion={adminDeletion} />)
                 : view === "login"? (<Login onSuccess={setUser} />)
                 : (<Entrypage onSignIn={() => setView('login')} />)}
-        </div>
+        </>
     )
 }
 

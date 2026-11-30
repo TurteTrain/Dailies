@@ -5,6 +5,8 @@ import Friends from '../friends/Friends.jsx'
 import Groups from '../groups/Groups.jsx'
 import './homepage.css'
 import html2canvas from "html2canvas";
+import AppHeader from '../components/AppHeader.jsx'
+import Icon from '../components/Icon.jsx'
 
 const Homepage = ({ user, onLogout, onUserDeletion, onAdminDeletion }) => {
 
@@ -23,9 +25,8 @@ const Homepage = ({ user, onLogout, onUserDeletion, onAdminDeletion }) => {
         }
     }, [user.is_staff]);
 
-    // Refresh the badge whenever we land on the dashboard (including coming back from Friends)
+    // Refresh the nav badges every time the user switches tabs (e.g. after accepting a request)
     useEffect(() => {
-        if (view !== 'dashboard') return;
         api('friends').then((d) => setPendingCount(d.incoming.length)).catch(() => {});
         api('groups').then((d) => setInviteCount(d.invites.length)).catch(() => {});
     }, [view]);
@@ -105,35 +106,35 @@ const Homepage = ({ user, onLogout, onUserDeletion, onAdminDeletion }) => {
         }
     }
 
-    if (view === 'friends') {
-        return <Friends onBack = {() => setView('dashboard')} />
-    }
+    const header = (
+        <AppHeader user = {user} view = {view} onNavigate = {setView} onLogout = {onLogout}
+                   counts = {{ friends: pendingCount, groups: inviteCount }} />
+    )
 
-    if (view === 'groups') {
-        return <Groups onBack = {() => setView('dashboard')} />
+    if (view === 'friends' || view === 'groups') {
+        return (
+            <>
+                {header}
+                <main className = "app-main">
+                    {view === 'friends'
+                        ? <Friends onBack = {() => setView('dashboard')} />
+                        : <Groups onBack = {() => setView('dashboard')} />}
+                </main>
+            </>
+        )
     }
 
     return (
+        <>
+        {header}
+        <main className = "app-main">
         <div className = "hp-container">
             <div className = "hp-bar">
-                <h2>Signed in as {user.username}{user.is_staff ? " (admin)" : ""}</h2>
+                <h2>Dashboard</h2>
                 <div className = "hp-actions">
-                    <button className = "hp-button" onClick={handleDownloadImage}>
-                        To PNG
+                    <button className = "hp-button gray" onClick={handleDownloadImage}>
+                        <Icon name = "download" size = {16} /> Export PNG
                     </button>
-                    <button className = "hp-button" onClick = {() => setView('friends')}>
-                        Friends
-                        {pendingCount > 0 && (
-                            <span className = "hp-badge" aria-label = {`${pendingCount} pending requests`}>{pendingCount}</span>
-                        )}
-                    </button>
-                    <button className = "hp-button" onClick = {() => setView('groups')}>
-                        Groups
-                        {inviteCount > 0 && (
-                            <span className = "hp-badge" aria-label = {`${inviteCount} group invitations`}>{inviteCount}</span>
-                        )}
-                    </button>
-                    <button className = "hp-button gray" onClick = {onLogout}>Log out</button>
                 </div>
             </div>
 
@@ -214,6 +215,8 @@ const Homepage = ({ user, onLogout, onUserDeletion, onAdminDeletion }) => {
                 <button className = "hp-button delete" onClick = {deletePopup}>Delete {user.is_staff ? " Admin " : ""} Account</button>
             </div>
         </div>
+        </main>
+        </>
     );
 
 }
