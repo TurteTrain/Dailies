@@ -36,7 +36,7 @@ const Homepage = ({ user, onLogout, onUserDeletion, onAdminDeletion }) => {
     const handleDownloadImage = async () => {
         const element = printRef.current;
         const canvas = await html2canvas(element, {
-           backgroundColor: '#ffffff',
+           backgroundColor: '#14171c',
            scale: 2,
            onclone: (doc) => {
                 const style = doc.createElement('style');
@@ -54,11 +54,11 @@ const Homepage = ({ user, onLogout, onUserDeletion, onAdminDeletion }) => {
     
                 .rw-mood strong {
                     background: none !important;
-                    color: #191414 !important;
+                    color: #f2f4f7 !important;
                 }
     
                 .rw-bar {
-                    background: #ccebd0 !important;
+                    background: #1d3a2a !important;
                 }
 
                 /* the exported image is the recap only: no buttons, flat white card */
