@@ -10,39 +10,39 @@
   --brand: #1db954;
   --brand-hover: #1ed760;
   --brand-press: #19a44a;
-  --brand-ink: #0a7a35;          /* green that is readable as text on white */
-  --brand-soft: #e8f8ee;
+  --brand-ink: #3fdc7c;          /* green that is readable as text on the dark surfaces */
+  --brand-soft: rgba(29, 185, 84, 0.14);
   --on-brand: #04170a;           /* text on a green button (dark, like Spotify) */
 
-  /* Neutrals */
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-2: #f3f4f6;
-  --surface-3: #eceef1;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
-  --text: #111318;
-  --text-2: #4b5260;
-  --text-3: #868c98;
+  /* Neutrals (dark theme) */
+  --bg: #0b0d10;
+  --surface: #14171c;            /* cards; the 3D rewind scene is drawn on this same color */
+  --surface-2: #1b1f26;
+  --surface-3: #252a33;
+  --border: #252a32;
+  --border-strong: #353b46;
+  --text: #f2f4f7;
+  --text-2: #b3b9c4;
+  --text-3: #7d8593;
 
   /* Status */
-  --danger: #d92d20;
-  --danger-hover: #b42318;
-  --danger-soft: #fef3f2;
-  --danger-border: #fecdca;
-  --success-soft: #ecfdf3;
-  --success-border: #abefc6;
+  --danger: #f04438;
+  --danger-hover: #fda29b;       /* used as danger text color */
+  --danger-soft: rgba(240, 68, 56, 0.12);
+  --danger-border: rgba(240, 68, 56, 0.38);
+  --success-soft: rgba(29, 185, 84, 0.12);
+  --success-border: rgba(29, 185, 84, 0.38);
 
   /* Shape and depth */
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-md: 0 12px 24px -8px rgba(16, 24, 40, 0.12), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
-  --shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, 0.18);
-  --ring: 0 0 0 4px rgba(29, 185, 84, 0.22);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 16px 32px -12px rgba(0, 0, 0, 0.6), 0 4px 8px -4px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 28px 56px -16px rgba(0, 0, 0, 0.75);
+  --ring: 0 0 0 4px rgba(29, 185, 84, 0.3);
 
   /* Type */
   --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -54,7 +54,7 @@
   font-feature-settings: 'cv11', 'ss01';
   color: var(--text);
   background: var(--bg);
-  color-scheme: light;
+  color-scheme: dark;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -68,7 +68,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(1100px 380px at 50% -140px, rgba(29, 185, 84, 0.10), transparent 70%),
+    radial-gradient(1100px 420px at 50% -160px, rgba(29, 185, 84, 0.16), transparent 70%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -105,7 +105,7 @@ code {
   background: var(--surface-2);
 }
 
-::selection { background: rgba(29, 185, 84, 0.25); }
+::selection { background: rgba(29, 185, 84, 0.4); }
 
 :focus-visible {
   outline: none;

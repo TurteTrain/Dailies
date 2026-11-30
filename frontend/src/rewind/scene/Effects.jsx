@@ -1,6 +1,6 @@
-// Post-processing ("after effects") applied to the finished frame. Tuned for a white page:
+// Post-processing ("after effects") applied to the finished frame:
 //   Bloom               - only things brighter than white glow (the orb's pulse, the ring),
-//                         so the white background itself never smears
+//                         so the dark background stays clean
 //   ChromaticAberration - an RGB-split glitch that flashes only when a new day loads,
 //                         and is invisible the rest of the time
 import { useRef, useState } from 'react'

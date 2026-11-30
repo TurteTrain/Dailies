@@ -17,7 +17,7 @@ import TrackComets from './TrackComets.jsx'
 import { moodStyle, playIntensity } from './moods.js'
 import { useKick } from './motion.js'
 
-const BACKGROUND = '#ffffff'    // same white as the page card (.hp-container), so the scene has no visible edge
+const BACKGROUND = '#14171c'    // same color as the dark card (--surface), so the scene has no visible edge
 
 function Stage({ mood, tracks, plays, dayKey }) {
     const { colors, energy } = moodStyle(mood)
@@ -35,7 +35,7 @@ function Stage({ mood, tracks, plays, dayKey }) {
             <SpectrumRing colors={colors} energy={energy} intensity={playIntensity(plays)} kick={kick} />
             <TrackComets tracks={tracks} colors={colors} energy={energy} />
 
-            {/* Two layers of drifting specks in the mood's colors (white stars would vanish on white) */}
+            {/* Two layers of drifting specks in the mood's colors */}
             <Sparkles count={90} scale={[16, 8, 8]} size={4} speed={0.2 + energy * 0.8} color={colors[0]} />
             <Sparkles count={60} scale={[18, 9, 10]} size={6} speed={0.15 + energy * 0.5} color={colors[1]} opacity={0.6} />
 

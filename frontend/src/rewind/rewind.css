@@ -1,5 +1,5 @@
-/* Daily rewind. Lives inside a white card; the 3D scene is drawn on the same white, so it sits
-   in the card with no box around it.
+/* Daily rewind. Lives inside a dark card; the 3D scene is drawn on the same color (--surface),
+   so it sits in the card with no box around it.
    --mood-a / --mood-b come from scene/moods.js (set by Rewind.jsx), so the HTML matches the 3D colors. */
 
 .rw{
@@ -166,7 +166,7 @@
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
-    text-shadow: 0 0 12px #fff, 0 0 24px #fff;
+    text-shadow: 0 0 14px var(--surface), 0 0 28px var(--surface);
 }
 
 .rw-stats span{
@@ -175,7 +175,7 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    text-shadow: 0 0 8px #fff;
+    text-shadow: 0 0 8px var(--surface);
 }
 
 /* The mood word: a slowly moving gradient in the mood's colors */
@@ -252,8 +252,8 @@
     inset: 0 auto 0 0;
     border-radius: 8px;
     background: linear-gradient(90deg,
-        color-mix(in srgb, var(--mood-a) 22%, transparent),
-        color-mix(in srgb, var(--mood-b) 12%, transparent));
+        color-mix(in srgb, var(--mood-a) 30%, transparent),
+        color-mix(in srgb, var(--mood-b) 18%, transparent));
     transform-origin: left;
     animation: rw-grow 0.9s var(--ease-out) both;
     animation-delay: calc(0.35s + var(--order, 0) * 0.08s + var(--row, 0) * 0.06s);
