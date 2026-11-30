@@ -128,7 +128,7 @@
 .auth-spinner{
     width: 16px;
     height: 16px;
-    border-color: rgba(4, 23, 10, 0.2);
+    border-color: rgba(4, 23, 10, 0.25);
     border-top-color: var(--on-brand);
 }
 
