@@ -1,108 +1,168 @@
-.container{
-    display: flex;
-    flex-direction: column;
-    margin: 100px auto auto;
-    width: 600px;
-    height: auto;
-    background: #ffffff;
-    padding-bottom: 30px;
-}
+/* ---------- Sign in / sign up ---------- */
 
-.header{
+.auth{
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 9px;
+    padding: 0 16px 48px;
+}
+
+.auth-top{
+    display: flex;
     width: 100%;
-    margin: 50px auto 0;
+    max-width: 1120px;
+    height: 68px;
+    align-items: center;
 }
 
-.text{
-    color: #191414;
-    font-size: 48px;
-    font-weight: 700;
+.auth-card{
+    width: 100%;
+    max-width: 420px;
+    margin-top: 24px;
+    padding: 36px 32px 28px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    text-align: left;
 }
 
-.underline{
-    width: 61px;
-    height: 6px;
-    background: #191414;
-    border-radius: 9px;
-    margin-top: 30px;
-}
-
-.inputs{
-    margin-top: 30px;
+.auth-head{
     display: flex;
     flex-direction: column;
-    gap: 25px;
-}
-
-.input{
-    display: flex;
     align-items: center;
-    margin: auto;
-    width: 480px;
-    height: 80px;
-    background: #eaeaea;
-    border-radius: 6px;
+    gap: 6px;
+    text-align: center;
 }
 
-.input img{
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-    margin: auto 30px auto;
+.auth-head .logo{
+    margin-bottom: 12px;
 }
 
-.input input{
-    height: 50px;
-    width: 400px;
-    background: transparent;
+.auth-head h1{
+    font-size: 24px;
+    letter-spacing: -0.03em;
+}
+
+.auth-head p{
+    color: var(--text-2);
+    font-size: 14px;
+}
+
+/* Sign up / Log in segmented control */
+.auth-switch{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: 24px 0 20px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+
+.auth-switch button{
+    height: 36px;
     border: none;
-    outline: none;
-    color: #797979;
-    font-size: 19px;
-}
-
-.forgot-password{
-    margin-bottom: 15px;
-    color: #797979;
-    font-size: 18px;
-}
-
-.forgot-password span{
-    color: #0000EE;
-    cursor: pointer;
-}
-
-.submit-container{
-    display: flex;
-    gap: 30px;
-    margin: 30px auto;
-}
-
-.submit{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 220px;
-    height: 59px;
-    color: #ffffff;
-    background: #1ED760;
-    border-radius: 50px;
-    font-size: 19px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.gray{
-    background: #EAEAEA;
-    color: #676767;
-}
-
-.errorMessage{
-    color: #ff0000;
-    font-size: 19px;
+    border-radius: 9px;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 14px;
     font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.auth-switch button.active{
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-form{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-field label{
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.auth-input{
+    position: relative;
+}
+
+.auth-input .icon{
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    pointer-events: none;
+}
+
+.auth-input input{
+    width: 100%;
+    height: 44px;
+    padding-left: 40px;
+    font-size: 15px;
+}
+
+.auth-input:focus-within .icon{
+    color: var(--brand-ink);
+}
+
+.hp-button.auth-submit{
+    width: 100%;
+    height: 46px;
+    margin-top: 4px;
+    font-size: 15px;
+}
+
+.auth-spinner{
+    width: 16px;
+    height: 16px;
+    border-color: rgba(4, 23, 10, 0.2);
+    border-top-color: var(--on-brand);
+}
+
+.auth-alt{
+    margin-top: 20px;
+    color: var(--text-2);
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-alt button{
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--brand-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-alt button:hover{
+    text-decoration: underline;
+}
+
+.auth-legal{
+    max-width: 380px;
+    margin-top: 20px;
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 480px){
+    .auth-card{
+        padding: 28px 20px 22px;
+    }
 }
