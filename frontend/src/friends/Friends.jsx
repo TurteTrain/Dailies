@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import FriendDashboard from './FriendDashboard.jsx'
+import '../homepage/dashboard.css'
 import './friends.css'
+import Avatar from '../components/Avatar.jsx'
+import Icon from '../components/Icon.jsx'
 
 // One list of people. `action` (optional) renders a button for each row.
-function PeopleList({ title, people, emptyText, action }) {
+function PeopleList({ title, people, emptyText, action, className = '' }) {
     return (
-        <section className = "fr-card">
+        <section className = {`dash-card fr-card ${className}`}>
             <h3>{title} <span className = "fr-count">{people.length}</span></h3>
             {people.length === 0 ? (
-                <p className = "rw-empty">{emptyText}</p>
+                <p className = "fr-empty">{emptyText}</p>
             ) : (
                 <ul className = "fr-list">
                     {people.map((p) => (
                         <li key = {p.id}>
+                            <Avatar name = {p.username} size = {36} />
                             <span className = "fr-name">{p.username}</span>
                             {action && action(p)}
                         </li>
@@ -73,41 +77,59 @@ const Friends = ({ onBack }) => {
     }
 
     return (
-        <div className = "hp-container">
-            <div className = "hp-bar">
-                <h2>Friends</h2>
-                <button className = "hp-button gray" onClick = {onBack}>&lsaquo; Back to dashboard</button>
+        <div className = "dash">
+            <div>
+                <button className = "hp-button ghost sm dash-back" onClick = {onBack}>&lsaquo; Back to dashboard</button>
+            </div>
+            <div className = "dash-head">
+                <div>
+                    <p className = "dash-eyebrow">People</p>
+                    <h1>Friends</h1>
+                </div>
             </div>
 
-            <form className = "fr-add" onSubmit = {sendRequest}>
-                <input type = "text" placeholder = "Add a friend by username" aria-label = "Friend's username"
-                       value = {username} autoComplete = "off"
-                       onChange = {(e) => { setUsername(e.target.value); setError(''); setNotice('') }} />
-                <button type = "submit" className = "hp-button" disabled = {busy}>Send request</button>
-            </form>
+            <section className = "dash-card">
+                <div className = "dash-card-head">
+                    <div>
+                        <h2>Add a friend</h2>
+                        <p className = "dash-sub">Friends can see each other’s daily rewind.</p>
+                    </div>
+                </div>
+                <form className = "fr-add" onSubmit = {sendRequest}>
+                    <div className = "fr-add-input">
+                        <Icon name = "userPlus" size = {17} />
+                        <input type = "text" placeholder = "Enter a username" aria-label = "Friend's username"
+                               value = {username} autoComplete = "off"
+                               onChange = {(e) => { setUsername(e.target.value); setError(''); setNotice('') }} />
+                    </div>
+                    <button type = "submit" className = "hp-button" disabled = {busy}>Send request</button>
+                </form>
+            </section>
 
             {error && <p className = "errorMessage" role = "alert">{error}</p>}
             {notice && <p className = "fr-notice" role = "status">{notice}</p>}
-            {data === null && !error && <p>Loading...</p>}
+            {data === null && !error && <div className = "dash-loading"><span className = "spinner" /></div>}
 
             {data && (
                 <div className = "fr-grid">
-                    <PeopleList title = "Friend requests" people = {data.incoming}
-                        emptyText = "No pending requests."
-                        action = {(p) => (
-                            <button className = "hp-button fr-small" disabled = {busy}
-                                    aria-label = {`Accept ${p.username}`}
-                                    onClick = {() => accept(p)}>Accept</button>
-                        )} />
-                    <PeopleList title = "Your friends" people = {data.friends}
+                    <PeopleList title = "Your friends" people = {data.friends} className = "fr-main"
                         emptyText = "No friends yet. Send a request above!"
                         action = {(p) => (
-                            <button className = "hp-button fr-small" aria-label = {`View ${p.username}'s dashboard`}
+                            <button className = "hp-button gray sm" aria-label = {`View ${p.username}'s dashboard`}
                                     onClick = {() => setViewing(p)}>View dashboard</button>
                         )} />
-                    <PeopleList title = "Sent requests" people = {data.outgoing}
-                        emptyText = "No requests waiting on a reply."
-                        action = {() => <span className = "fr-wait">Waiting</span>} />
+                    <div className = "fr-side">
+                        <PeopleList title = "Friend requests" people = {data.incoming}
+                            emptyText = "No pending requests."
+                            action = {(p) => (
+                                <button className = "hp-button sm" disabled = {busy}
+                                        aria-label = {`Accept ${p.username}`}
+                                        onClick = {() => accept(p)}>Accept</button>
+                            )} />
+                        <PeopleList title = "Sent requests" people = {data.outgoing}
+                            emptyText = "No requests waiting on a reply."
+                            action = {() => <span className = "pill fr-wait">Waiting</span>} />
+                    </div>
                 </div>
             )}
         </div>
