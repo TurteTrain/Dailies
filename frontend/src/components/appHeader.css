@@ -128,6 +128,7 @@
         overflow-x: auto;
         scrollbar-width: none;
     }
+    .app-tab { padding: 0 10px; gap: 6px; }
     .app-user-text { display: none; }
     .app-user { border-right: none; padding: 0; margin: 0; }
     .app-logout span { display: none; }
