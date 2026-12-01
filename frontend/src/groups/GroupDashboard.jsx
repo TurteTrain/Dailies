@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import Rewind from '../rewind/Rewind.jsx'
 import UsernameInvites, { FriendMark } from './UsernameInvites.jsx'
+import '../homepage/dashboard.css'
+import '../friends/friends.css'
 import './groups.css'
+import Avatar from '../components/Avatar.jsx'
+import Icon from '../components/Icon.jsx'
 
 const plural = (n) => `${n} ${n === 1 ? 'member' : 'members'}`
 
@@ -66,65 +70,86 @@ const GroupDashboard = ({ group, friends, onBack, onChanged }) => {
     }
 
     // Don't suggest friends who are already in the group or already invited
-    const taken = new Set(detail ? [...detail.members, ...(detail.pending || [])].map((m) => m.username.toLowerCase()) : [])
+    const taken = new Set(detail ? [...(detail.members || []), ...(detail.pending || [])].map((m) => m.username.toLowerCase()) : [])
     const inviteFriends = friends.filter((f) => !taken.has(f.username.toLowerCase()))
 
     const isOwner = detail ? detail.is_owner : group.is_owner
     const count = detail ? detail.member_count : group.member_count
 
     return (
-        <div className = "hp-container">
-            <div className = "hp-bar">
-                <div className = "gr-head">
-                    <h2>{group.name}</h2>
-                    <p className = "gr-sub">{plural(count)}</p>
+        <div className = "dash">
+            <div>
+                <button className = "hp-button ghost sm dash-back gr-back" onClick = {onBack}>&lsaquo; Back to groups</button>
+            </div>
+            <div className = "dash-head">
+                <div className = "dash-person gr-head">
+                    <span className = "gr-tile gr-tile-lg"><Icon name = "group" size = {26} /></span>
+                    <div>
+                        <h1>{group.name}</h1>
+                        <p className = "gr-sub">{plural(count)}</p>
+                    </div>
                 </div>
-                <button className = "hp-button gray gr-back" onClick = {onBack}>&lsaquo; Back to groups</button>
+                {isOwner && <span className = "pill pill-dark">Owner</span>}
             </div>
 
             {error && <p className = "errorMessage" role = "alert">{error}</p>}
             {notice && <p className = "fr-notice" role = "status">{notice}</p>}
 
-            <section className = "hp-section">
+            <section className = "dash-card dash-rewind">
                 <Rewind endpoint = {`groups/${group.id}/rewind`} title = "Group rewind" />
             </section>
 
             {detail && (
-                <section className = "hp-section">
-                    <h2>Members</h2>
-                    <ul className = "fr-list gr-members">
-                        {detail.members.map((m) => (
-                            <li key = {m.user_id}>
-                                <span className = "fr-name"><FriendMark show = {m.is_friend} />{m.username}</span>
-                                {m.is_owner && <span className = "gr-owner">Owner</span>}
-                            </li>
-                        ))}
-                        {(detail.pending || []).map((m) => (
-                            <li key = {`p${m.user_id}`} className = "gr-pending">
-                                <span className = "fr-name"><FriendMark show = {m.is_friend} />{m.username}</span>
-                                <span className = "fr-wait">Invited</span>
-                            </li>
-                        ))}
-                    </ul>
+                <div className = {isOwner ? "fr-grid" : ""}>
+                    <section className = "dash-card fr-card">
+                        <h2 className = "gr-section-title">Members</h2>
+                        <ul className = "fr-list gr-members">
+                            {(detail.members || []).map((m) => (
+                                <li key = {m.user_id}>
+                                    <Avatar name = {m.username} size = {36} />
+                                    <span className = "fr-name"><FriendMark show = {m.is_friend} />{m.username}</span>
+                                    {m.is_owner && <span className = "gr-owner">Owner</span>}
+                                </li>
+                            ))}
+                            {(detail.pending || []).map((m) => (
+                                <li key = {`p${m.user_id}`} className = "gr-pending">
+                                    <Avatar name = {m.username} size = {36} />
+                                    <span className = "fr-name"><FriendMark show = {m.is_friend} />{m.username}</span>
+                                    <span className = "pill fr-wait">Invited</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
 
                     {isOwner && (
-                        <form onSubmit = {sendInvites} className = "gr-form">
-                            <h3>Invite more people</h3>
+                        <form onSubmit = {sendInvites} className = "gr-form dash-card">
+                            <div>
+                                <h3>Invite more people</h3>
+                                <p className = "gr-hint">They’ll see the invitation on their Groups page.</p>
+                            </div>
                             <UsernameInvites names = {invitees} onChange = {(n) => { setInvitees(n); setError('') }}
                                              friends = {inviteFriends} disabled = {busy} />
-                            <button type = "submit" className = "hp-button" disabled = {busy}>Send invites</button>
+                            <div className = "gr-form-actions">
+                                <button type = "submit" className = "hp-button" disabled = {busy}>Send invites</button>
+                            </div>
                         </form>
                     )}
-                </section>
+                </div>
             )}
 
-            <div className = "hp-footer">
+            <section className = "dash-card dash-danger">
+                <div>
+                    <h2>{isOwner ? 'Delete this group' : 'Leave this group'}</h2>
+                    <p className = "dash-sub">{isOwner
+                        ? 'Removes the group for everyone in it. This can’t be undone.'
+                        : 'You’ll stop contributing to this group’s rewind. Only the owner can invite you back.'}</p>
+                </div>
                 {isOwner ? (
                     <button className = "hp-button delete" disabled = {busy} onClick = {deleteGroup}>Delete group</button>
                 ) : (
                     <button className = "hp-button delete" disabled = {busy} onClick = {leave}>Leave group</button>
                 )}
-            </div>
+            </section>
         </div>
     )
 }
