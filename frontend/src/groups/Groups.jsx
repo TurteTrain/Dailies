@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import GroupDashboard from './GroupDashboard.jsx'
 import UsernameInvites from './UsernameInvites.jsx'
+import '../homepage/dashboard.css'
 import '../friends/friends.css'
+import Icon from '../components/Icon.jsx'
 import './groups.css'
 
 const plural = (n) => `${n} ${n === 1 ? 'member' : 'members'}`
@@ -63,51 +65,63 @@ const Groups = ({ onBack }) => {
     }
 
     return (
-        <div className = "hp-container">
-            <div className = "hp-bar">
-                <h2>Groups</h2>
-                <div className = "hp-actions">
-                    <button className = "hp-button" onClick = {() => { setCreating(!creating); setError('') }}>
-                        {creating ? 'Cancel' : 'Create group'}
-                    </button>
-                    <button className = "hp-button gray" onClick = {onBack}>&lsaquo; Back to dashboard</button>
+        <div className = "dash">
+            <div>
+                <button className = "hp-button ghost sm dash-back" onClick = {onBack}>&lsaquo; Back to dashboard</button>
+            </div>
+            <div className = "dash-head hp-bar gr-pagehead">
+                <div>
+                    <p className = "dash-eyebrow">People</p>
+                    <h1>Groups</h1>
                 </div>
+                <button className = {creating ? "hp-button gray" : "hp-button"}
+                        onClick = {() => { setCreating(!creating); setError('') }}>
+                    {!creating && <Icon name = "plus" size = {16} />}
+                    {creating ? 'Cancel' : 'Create group'}
+                </button>
             </div>
 
             {creating && (
-                <form className = "gr-form fr-card" onSubmit = {create}>
-                    <h3>New group</h3>
-                    <input type = "text" placeholder = "Group name" aria-label = "Group name" maxLength = {50}
+                <form className = "gr-form dash-card" onSubmit = {create}>
+                    <div>
+                        <h3>New group</h3>
+                        <p className = "gr-hint">You join automatically. Everyone you invite has to accept first.</p>
+                    </div>
+                    <label className = "gr-label" htmlFor = "gr-name">Name</label>
+                    <input id = "gr-name" type = "text" placeholder = "e.g. Road trip" aria-label = "Group name" maxLength = {50}
                            value = {name} autoComplete = "off" disabled = {busy}
                            onChange = {(e) => { setName(e.target.value); setError('') }} />
-                    <p className = "gr-hint">You join automatically. Everyone you invite has to accept first.</p>
+                    <span className = "gr-label">Invite people</span>
                     <UsernameInvites names = {invitees} onChange = {(n) => { setInvitees(n); setError('') }}
                                      friends = {friends} disabled = {busy} />
-                    <button type = "submit" className = "hp-button" disabled = {busy}>Create group</button>
+                    <div className = "gr-form-actions">
+                        <button type = "submit" className = "hp-button" disabled = {busy}>Create group</button>
+                    </div>
                 </form>
             )}
 
             {error && <p className = "errorMessage" role = "alert">{error}</p>}
             {notice && <p className = "fr-notice" role = "status">{notice}</p>}
-            {data === null && !error && <p>Loading...</p>}
+            {data === null && !error && <div className = "dash-loading"><span className = "spinner" /></div>}
 
             {data && (
-                <div className = "fr-grid">
+                <div className = "gr-stack">
                     {data.invites.length > 0 && (
-                        <section className = "fr-card gr-wide">
+                        <section className = "dash-card fr-card gr-wide gr-invites-card">
                             <h3>Invitations <span className = "fr-count">{data.invites.length}</span></h3>
                             <ul className = "fr-list">
                                 {data.invites.map((i) => (
                                     <li key = {i.id} className = "gr-row">
+                                        <span className = "gr-tile"><Icon name = "group" size = {18} /></span>
                                         <span className = "gr-info">
                                             <span className = "gr-title">{i.group_name}</span>
                                             {i.invited_by && <span className = "gr-meta">Invited by {i.invited_by}</span>}
                                         </span>
                                         <span className = "gr-btns">
-                                            <button className = "hp-button fr-small" disabled = {busy}
+                                            <button className = "hp-button sm" disabled = {busy}
                                                     aria-label = {`Accept invite to ${i.group_name}`}
                                                     onClick = {() => answer(i, 'accept')}>Accept</button>
-                                            <button className = "hp-button gray fr-small" disabled = {busy}
+                                            <button className = "hp-button gray sm" disabled = {busy}
                                                     aria-label = {`Decline invite to ${i.group_name}`}
                                                     onClick = {() => answer(i, 'decline')}>Decline</button>
                                         </span>
@@ -117,14 +131,15 @@ const Groups = ({ onBack }) => {
                         </section>
                     )}
 
-                    <section className = "fr-card gr-wide">
+                    <section className = "dash-card fr-card gr-wide">
                         <h3>Your groups <span className = "fr-count">{data.groups.length}</span></h3>
                         {data.groups.length === 0 ? (
-                            <p className = "rw-empty">You're not in any groups yet. Create one above!</p>
+                            <p className = "fr-empty">You're not in any groups yet. Create one above!</p>
                         ) : (
                             <ul className = "fr-list">
                                 {data.groups.map((g) => (
                                     <li key = {g.id} className = "gr-row">
+                                        <span className = "gr-tile"><Icon name = "group" size = {18} /></span>
                                         <span className = "gr-info">
                                             <span className = "gr-title">{g.name}</span>
                                             <span className = "gr-meta">
@@ -132,8 +147,10 @@ const Groups = ({ onBack }) => {
                                                 {g.is_owner && <span className = "gr-owner">Owner</span>}
                                             </span>
                                         </span>
-                                        <button className = "hp-button fr-small" aria-label = {`Open ${g.name}`}
-                                                onClick = {() => setViewing(g)}>Open</button>
+                                        <button className = "hp-button gray sm" aria-label = {`Open ${g.name}`}
+                                                onClick = {() => setViewing(g)}>
+                                            Open <Icon name = "chevronRight" size = {14} />
+                                        </button>
                                     </li>
                                 ))}
                             </ul>
