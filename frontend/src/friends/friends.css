@@ -1,90 +1,124 @@
+/* Friends page, plus the list/card styles the Groups pages reuse. Page layout (.dash, .dash-card,
+   .dash-head) comes from homepage/dashboard.css. */
+
+/* Add a friend: input with an icon + button on one line */
 .fr-add{
     display: flex;
-    flex-wrap: wrap;
     gap: 10px;
-    justify-content: center;
 }
 
-.fr-add input{
-    flex: 1 1 240px;
-    max-width: 360px;
-    height: 44px;
-    padding: 0 12px;
-    font-size: 16px;
-    border: 2px solid #eaeaea;
-    border-radius: 8px;
-    color: #191414;
-    background: #ffffff;
+.fr-add-input{
+    position: relative;
+    flex: 1;
+    max-width: 440px;
 }
 
-.fr-add .hp-button:disabled,
-.fr-small:disabled{
-    opacity: 0.5;
-    cursor: not-allowed;
+.fr-add-input .icon{
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    pointer-events: none;
 }
 
-.fr-notice{
-    margin: 0;
-    text-align: center;
-    color: #14833b;
-    font-weight: 600;
+.fr-add-input input{
+    width: 100%;
+    padding-left: 40px;
 }
 
+.fr-add-input:focus-within .icon{
+    color: var(--brand-ink);
+}
+
+/* Main list on the left, requests on the right */
 .fr-grid{
     display: grid;
-    grid-template-columns: minmax(0, 1fr);     /* one full-width card per row: names need room */
-    gap: 16px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
     align-items: start;
 }
 
+.fr-side{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
 .fr-card{
-    background: #f6f6f6;
-    border-radius: 8px;
-    padding: 16px;
-    color: #191414;
+    min-width: 0;
+    color: var(--text);
 }
 
 .fr-card h3{
-    margin: 0 0 10px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 16px;
 }
 
 .fr-count{
-    font-size: 13px;
-    font-weight: 700;
-    background: #191414;
-    color: #ffffff;
-    border-radius: 50px;
-    padding: 2px 10px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.fr-empty{
+    padding: 20px 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-3);
+    font-size: 14px;
+    text-align: center;
 }
 
 .fr-list{
     list-style: none;
-    margin: 0;
+    margin: 0 -8px;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
 }
 
 .fr-list li{
     display: flex;
     flex-wrap: wrap;            /* if a row is too narrow the button drops below the name */
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: #ffffff;
-    border-radius: 6px;
+    gap: 8px 12px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    transition: background-color 0.15s;
+}
+
+.fr-list li + li{
+    border-top: 1px solid var(--border);
+}
+
+.fr-list li:hover{
+    background: var(--surface-2);
+}
+
+.fr-list li:hover + li{
+    border-top-color: transparent;
 }
 
 .fr-name{
-    flex: 1 1 160px;            /* the name wraps to its own line before it gets squeezed below this */
+    flex: 1 1 140px;            /* the name wraps to its own line before it gets squeezed below this */
     min-width: 0;
     text-align: left;
     font-weight: 600;
+    font-size: 14px;
     overflow-wrap: break-word;  /* only splits inside a word if that word alone is wider than the row */
 }
 
@@ -94,13 +128,15 @@
     flex-shrink: 0;
 }
 
-.fr-small{
-    height: 30px;
-    padding: 0 14px;
+/* Legacy small-button class (still used by the Groups pages) */
+.hp-button.fr-small{
+    height: 32px;
+    padding: 0 12px;
     font-size: 13px;
 }
 
-.fr-wait{
-    font-size: 13px;
-    color: #6b6b6b;
+@media (max-width: 760px){
+    .fr-grid{ grid-template-columns: 1fr; }
+    .fr-add{ flex-direction: column; }
+    .fr-add-input{ max-width: none; }
 }

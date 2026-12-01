@@ -4,6 +4,7 @@ import { moodStyle } from './scene/moods.js'
 import useCan3D from './useCan3D.js'
 import './rewind.css'
 import { RewindSummary } from './RewindSummary.jsx'
+import Icon from '../components/Icon.jsx'
 
 // three.js is big, so it downloads only when the 3D scene is actually shown
 const RewindScene = lazy(() => import('./scene/RewindScene.jsx'))
@@ -62,24 +63,27 @@ const Rewind = ({ endpoint = 'rewind', title = 'Daily rewind' }) => {
     return (
         <section className = "rw" style = {{ '--mood-a': moodA, '--mood-b': moodB }}>
             <header className = "rw-header">
-                <h2>{title}</h2>
-
-                <div className = "rw-controls">
-                    <button className = "hp-button gray" onClick = {() => setDate(shiftDay(date, -1))}>
-                        &lsaquo; Previous
-                    </button>
-                    <input type = "date" value = {date} max = {today} onChange = {pickDate}
-                           aria-label = "Rewind date" />
-                    <button className = "hp-button gray" disabled = {date >= today}
-                            onClick = {() => setDate(shiftDay(date, 1))}>
-                        Next &rsaquo;
-                    </button>
-                    {date !== today && (
-                        <button className = "hp-button" onClick = {() => setDate(today)}>Today</button>
-                    )}
+                <div className = "rw-heading">
+                    <h2>{title}</h2>
+                    <p className = "rw-date">{prettyDate(date)} <span className = "rw-tz">· {TZ}</span></p>
                 </div>
 
-                <p className = "rw-date">{prettyDate(date)} <span className = "rw-tz">({TZ})</span></p>
+                <div className = "rw-controls">
+                    {date !== today && (
+                        <button className = "hp-button gray sm" onClick = {() => setDate(today)}>Today</button>
+                    )}
+                    <div className = "rw-stepper">
+                        <button className = "rw-step" onClick = {() => setDate(shiftDay(date, -1))}>
+                            <Icon name = "chevronLeft" size = {16} /><span className = "sr-only">Previous day</span>
+                        </button>
+                        <input type = "date" value = {date} max = {today} onChange = {pickDate}
+                               aria-label = "Rewind date" />
+                        <button className = "rw-step" disabled = {date >= today}
+                                onClick = {() => setDate(shiftDay(date, 1))}>
+                            <Icon name = "chevronRight" size = {16} /><span className = "sr-only">Next day</span>
+                        </button>
+                    </div>
+                </div>
             </header>
 
             <div className = "rw-hero">
@@ -94,7 +98,7 @@ const Rewind = ({ endpoint = 'rewind', title = 'Daily rewind' }) => {
                 )}
 
                 <div className = "rw-hero-content">
-                    {loading && <p className = "rw-status">Loading...</p>}
+                    {loading && <p className = "rw-status" role = "status"><span className = "spinner" /><span className = "sr-only">Loading...</span></p>}
                     {!loading && result.error && <p className = "errorMessage">{result.error}</p>}
 
                     {data && data.connected === false && (

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { RewindSummary } from '../rewind/RewindSummary.jsx'
 import '../rewind/rewind.css'
+import '../homepage/dashboard.css'
+import Avatar from '../components/Avatar.jsx'
 
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
@@ -23,23 +25,33 @@ const FriendDashboard = ({ friend, onBack }) => {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 
     return (
-        <div className = "hp-container">
-            <div className = "hp-bar">
-                <h2>{friend.username}&rsquo;s dashboard</h2>
-                <button className = "hp-button gray" onClick = {onBack}>&lsaquo; Back to friends</button>
+        <div className = "dash">
+            <div>
+                <button className = "hp-button ghost sm dash-back" onClick = {onBack}>&lsaquo; Back to friends</button>
+            </div>
+            <div className = "dash-head">
+                <div className = "dash-person">
+                    <Avatar name = {friend.username} size = {52} />
+                    <div>
+                        <p className = "dash-eyebrow">Friend</p>
+                        <h1>{friend.username}&rsquo;s dashboard</h1>
+                    </div>
+                </div>
             </div>
 
-            <section className = "rw">
-                <h2>Today&rsquo;s rewind</h2>
-                <p className = "rw-date">{today} <span className = "rw-tz">({TZ})</span></p>
+            <section className = "dash-card rw">
+                <div className = "rw-heading">
+                    <h2>Today&rsquo;s rewind</h2>
+                    <p className = "rw-date">{today} <span className = "rw-tz">· {TZ}</span></p>
+                </div>
 
-                {result === null && <p>Loading...</p>}
+                {result === null && <div className = "dash-loading"><span className = "spinner" /></div>}
                 {result && result.error && <p className = "errorMessage" role = "alert">{result.error}</p>}
                 {data && data.connected === false && (
-                    <p className = "rw-empty">{friend.username} hasn&rsquo;t connected Spotify yet.</p>
+                    <p className = "rw-empty dash-empty">{friend.username} hasn&rsquo;t connected Spotify yet.</p>
                 )}
                 {data && data.connected && data.total_plays === 0 && (
-                    <p className = "rw-empty">{friend.username} hasn&rsquo;t listened to anything today.</p>
+                    <p className = "rw-empty dash-empty">{friend.username} hasn&rsquo;t listened to anything today.</p>
                 )}
                 {data && data.connected && data.total_plays > 0 && (
                     <RewindSummary data = {data} showMoodBreakdown = {false} />
