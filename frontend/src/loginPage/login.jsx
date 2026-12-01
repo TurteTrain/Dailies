@@ -1,17 +1,27 @@
 import { useRef, useState, useEffect } from 'react';
 import './login.css'
 import { api } from '../api.js'
+import Logo from '../components/Logo.jsx'
+import Icon from '../components/Icon.jsx'
 
-import lock_icon from '../assets/lock.png'
-import email_icon from '../assets/mention.png'
-import user_icon from '../assets/user.png'
+// One labeled input with a leading icon
+function Field({ id, label, icon, inputRef, ...props }) {
+    return (
+        <div className = "auth-field">
+            <label htmlFor = {id}>{label}</label>
+            <div className = "auth-input">
+                <Icon name = {icon} size = {17} />
+                <input id = {id} ref = {inputRef} {...props} />
+            </div>
+        </div>
+    )
+}
 
-const Login = ({ onSuccess }) => {
+const Login = ({ onSuccess, onBack, initialMode = "Login" }) => {
 
     const userRef = useRef(null);
-    const errRef = useRef(null);
 
-    const [action, setAction] = useState("Sign Up");
+    const [action, setAction] = useState(initialMode);   // "Sign Up" | "Login"
 
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
@@ -19,21 +29,20 @@ const Login = ({ onSuccess }) => {
     const [errorMessage, setErrMsg] = useState('');
     const [busy, setBusy] = useState(false);
 
+    const signingUp = action === "Sign Up";
+
     //focus the username box when the page loads or the mode changes
     useEffect(() => {
         userRef.current?.focus();
     }, [action])
-    //trying to capture the inputs (changing an input also clears the error message)
-    function get_username(e){
-        setUsername(e.target.value);
-        setErrMsg('');
+
+    //changing an input also clears the error message
+    function update(setter){
+        return (e) => { setter(e.target.value); setErrMsg(''); };
     }
-    function get_email(e){
-        setEmail(e.target.value);
-        setErrMsg('');
-    }
-    function get_password(e){
-        setPassword(e.target.value);
+
+    function switchTo(mode){
+        setAction(mode);
         setErrMsg('');
     }
 
@@ -50,76 +59,84 @@ const Login = ({ onSuccess }) => {
         }
     }
 
-    //functions for button submission
-    function check_sign_up(){
-        if(action === "Sign Up"){
-            if(!username.trim() || !password){
-                setErrMsg("Username and password are required");
-            }
-            else if(!email.includes("@")){
-                setErrMsg("Invalid Email");
-            }
-            else{
-                send('register', { username: username.trim(), email: email.trim(), password });
-            }
+    function submit(e){
+        e.preventDefault();
+        if(!username.trim() || !password){
+            setErrMsg("Username and password are required");
         }
-        else {
-            setAction("Sign Up");
+        else if(signingUp && !email.includes("@")){
+            setErrMsg("Invalid Email");
         }
-    }
-    function check_login(){
-        if(action === "Login"){
-            if(!username.trim() || !password){
-                setErrMsg("Username and password are required");
-            }
-            else{
-                send('login', { username: username.trim(), password });
-            }
+        else if(signingUp){
+            send('register', { username: username.trim(), email: email.trim(), password });
         }
         else{
-            setAction("Login")
+            send('login', { username: username.trim(), password });
         }
     }
 
     return (
-        <div className = 'container'>
-            <div className = "header">
-                <div className = "text">{action}</div>
-                <div className = "underline"></div>
+        <div className = "auth">
+            <div className = "auth-top">
+                {onBack ? (
+                    <button type = "button" className = "hp-button ghost sm" onClick = {onBack}>
+                        <Icon name = "arrowLeft" size = {16} /> Back to home
+                    </button>
+                ) : <span />}
             </div>
 
-            {/*THIS SECTION IS TEXT INPUTS!!!!*/}
-            <div className = "inputs">
-                <div className = "input">
-                    <img src={user_icon} alt="" />
-                    <input ref={userRef} type = "text" placeholder = "Username"
-                                value = {username} onChange = {get_username}/>
+            <div className = "auth-card">
+                <div className = "auth-head">
+                    <Logo size = {40} withText = {false} />
+                    <h1>{signingUp ? "Create your account" : "Welcome back"}</h1>
+                    <p>{signingUp
+                        ? "Start getting your Spotify recap every day."
+                        : "Log in to see today’s rewind."}</p>
                 </div>
-                {action==="Login"? <div></div>:
-                    <div className = "input">
-                        <img src={email_icon} alt="" />
-                        <input type = "email" placeholder = "Email"
-                                        value = {email} onChange = {get_email}/>
-                    </div>
-                }
-                <div className = "input">
-                    <img src={lock_icon} alt="" />
-                    <input type = "password" placeholder = "Password"
-                                    value = {password} onChange = {get_password}/>
+
+                <div className = "auth-switch" role = "tablist" aria-label = "Account">
+                    <button type = "button" role = "tab" aria-selected = {signingUp}
+                            className = {signingUp ? "active" : ""} onClick = {() => switchTo("Sign Up")}>Sign up</button>
+                    <button type = "button" role = "tab" aria-selected = {!signingUp}
+                            className = {!signingUp ? "active" : ""} onClick = {() => switchTo("Login")}>Log in</button>
                 </div>
+
+                <form className = "auth-form" onSubmit = {submit} noValidate>
+                    <Field id = "auth-username" label = "Username" icon = "user" inputRef = {userRef}
+                           type = "text" placeholder = "yourname" autoComplete = "username"
+                           value = {username} onChange = {update(setUsername)} />
+                    {signingUp && (
+                        <Field id = "auth-email" label = "Email" icon = "mail"
+                               type = "email" placeholder = "you@example.com" autoComplete = "email"
+                               value = {email} onChange = {update(setEmail)} />
+                    )}
+                    <Field id = "auth-password" label = "Password" icon = "lock"
+                           type = "password" placeholder = "••••••••"
+                           autoComplete = {signingUp ? "new-password" : "current-password"}
+                           value = {password} onChange = {update(setPassword)} />
+
+                    {/* error message for invalid inputs */}
+                    <p className = {errorMessage ? "errorMessage" : "offscreen"} aria-live = "assertive">
+                        {errorMessage && <Icon name = "alert" size = {16} />}{errorMessage}
+                    </p>
+
+                    <button type = "submit" className = "hp-button auth-submit" disabled = {busy}>
+                        {busy ? <span className = "spinner auth-spinner" /> : null}
+                        {signingUp ? "Create account" : "Log in"}
+                    </button>
+                </form>
+
+                <p className = "auth-alt">
+                    {signingUp ? "Already have an account?" : "New to Dailies?"}{" "}
+                    <button type = "button" onClick = {() => switchTo(signingUp ? "Login" : "Sign Up")}>
+                        {signingUp ? "Log in" : "Create an account"}
+                    </button>
+                </p>
             </div>
 
-            {/*THIS SECTION IS THE BUTTONS!!!!*/}
-            <div className = "submit-container">
-                <button disabled = {busy} className = {action==="Login"?"submit gray":"submit"} onClick = {check_sign_up}>Sign Up</button>
-                <button disabled = {busy} className = {action==="Sign Up"?"submit gray":"submit"} onClick = {check_login}>Login</button>
-            </div>
-
-            {/*THIS SECTION IS THE ERROR MESSAGE FOR INVALID INPUTS!!!!*/}
-            <section>
-                <p ref={errRef} className={errorMessage ? "errorMessage"
-                    : "offscreen"} aria-live="assertive">{errorMessage}</p>
-            </section>
+            <p className = "auth-legal">
+                After signing up you’ll connect your Spotify account. Dailies only reads your recently played tracks.
+            </p>
         </div>
     );
 };

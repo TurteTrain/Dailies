@@ -1,61 +1,94 @@
-/* Daily rewind. Uses the page's own look (white card, #191414 text, light-gray cards, green
-   buttons) and the 3D scene is drawn on the same white, so it sits in the page with no box around it.
+/* Daily rewind. Lives inside a dark card; the 3D scene is drawn on the same color (--surface),
+   so it sits in the card with no box around it.
    --mood-a / --mood-b come from scene/moods.js (set by Rewind.jsx), so the HTML matches the 3D colors. */
 
 .rw{
     --mood-a: #1ed760;
     --mood-b: #0b8f8f;
-    --ink: #191414;
-    --ink-dim: #797979;
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ink: var(--text);
+    --ink-dim: var(--text-3);
 
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    align-items: center;
+    gap: 16px;
+    align-items: stretch;
     width: 100%;
+    text-align: left;
 }
 
-/* ---------- Header: title, day picker, date (same styles as the rest of the page) ---------- */
+/* ---------- Header: title + date on the left, day stepper on the right ---------- */
 
 .rw-header{
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 12px 16px;
+}
+
+.rw-heading h2{
+    font-size: 20px;
+    letter-spacing: -0.02em;
 }
 
 .rw-controls{
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
     align-items: center;
+    gap: 8px;
 }
 
-.rw-controls input[type="date"]{
-    height: 44px;
-    padding: 0 12px;
-    font-size: 16px;
-    border: 2px solid #eaeaea;
-    border-radius: 8px;
-    color: var(--ink);
-    background: #ffffff;
+.rw-stepper{
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
 }
 
-.rw-controls .hp-button:disabled{
-    opacity: 0.4;
+.rw-step{
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 100%;
+    border: none;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.rw-step:hover{ background: var(--surface-2); }
+
+.rw-step:disabled{
+    color: var(--text-3);
+    opacity: 0.5;
     cursor: not-allowed;
+    background: none;
+}
+
+.rw-stepper input[type="date"]{
+    height: 100%;
+    padding: 0 6px;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
 }
 
 .rw-date{
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--ink);
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
 }
 
 .rw-tz{
-    font-size: 14px;
     font-weight: 400;
     color: var(--ink-dim);
 }
@@ -69,8 +102,10 @@
 .rw-hero{
     position: relative;
     width: 100%;
-    min-height: 420px;
+    min-height: 400px;
     display: flex;
+    border-radius: var(--radius);
+    overflow: hidden;
 }
 
 .rw-canvas{
@@ -101,8 +136,8 @@
 }
 
 .rw-status{
-    font-weight: 600;
-    color: var(--ink);
+    font-weight: 500;
+    color: var(--text-2);
 }
 
 /* Big numbers at the bottom of the hero. The white halo keeps them readable over the ring. */
@@ -125,17 +160,22 @@
 .rw-stats div:nth-child(3){ animation-delay: 0.24s; }
 
 .rw-stats strong{
-    font-size: 44px;
-    line-height: 1.1;
+    font-size: 48px;
+    line-height: 1.05;
     font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
     color: var(--ink);
-    text-shadow: 0 0 12px #fff, 0 0 24px #fff;
+    text-shadow: 0 0 14px var(--surface), 0 0 28px var(--surface);
 }
 
 .rw-stats span{
     color: var(--ink-dim);
-    font-size: 14px;
-    text-shadow: 0 0 8px #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px var(--surface);
 }
 
 /* The mood word: a slowly moving gradient in the mood's colors */
@@ -149,12 +189,12 @@
     animation: rw-shimmer 4s linear infinite;
 }
 
-/* ---------- Cards (same light-gray cards as before, with a mood tint) ---------- */
+/* ---------- Ranked cards ---------- */
 
 .rw-grid{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    gap: 12px;
     width: 100%;
     text-align: left;
 }
@@ -162,22 +202,33 @@
 .rw-card{
     min-width: 0;
     padding: 16px;
-    border-radius: 10px;
-    background: #f6f6f6;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
     animation: rw-card-in 0.7s var(--ease-out) both;
     animation-delay: calc(0.2s + var(--order, 0) * 0.08s);
-    transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+    transition: border-color 0.25s, box-shadow 0.25s;
 }
 
 .rw-card:hover{
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--mood-b) 60%, transparent);
+    border-color: color-mix(in srgb, var(--mood-b) 30%, var(--border));
+    box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--mood-b) 60%, transparent);
 }
 
 .rw-card h3{
-    margin: 0 0 10px;
-    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
     color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.rw-card h3 .icon{
+    color: var(--mood-b);      /* plain color: html2canvas (Export PNG) cannot parse color-mix() */
 }
 
 .rw-list{
@@ -186,12 +237,12 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
 }
 
 .rw-list li{
     position: relative;
-    border-radius: 6px;
+    border-radius: 8px;
     overflow: hidden;
 }
 
@@ -199,10 +250,10 @@
 .rw-bar{
     position: absolute;
     inset: 0 auto 0 0;
-    border-radius: 6px;
+    border-radius: 8px;
     background: linear-gradient(90deg,
-        color-mix(in srgb, var(--mood-a) 35%, transparent),
-        color-mix(in srgb, var(--mood-b) 20%, transparent));
+        color-mix(in srgb, var(--mood-a) 30%, transparent),
+        color-mix(in srgb, var(--mood-b) 18%, transparent));
     transform-origin: left;
     animation: rw-grow 0.9s var(--ease-out) both;
     animation-delay: calc(0.35s + var(--order, 0) * 0.08s + var(--row, 0) * 0.06s);
@@ -211,14 +262,26 @@
 .rw-row{
     position: relative;
     display: flex;
-    justify-content: space-between;
+    align-items: baseline;
     gap: 10px;
-    padding: 6px 8px;
-    font-size: 15px;
+    padding: 7px 10px;
+    font-size: 14px;
     color: var(--ink);
 }
 
+.rw-rank{
+    width: 14px;
+    flex-shrink: 0;
+    color: var(--text-3);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 .rw-name{
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -230,7 +293,9 @@
 }
 
 .rw-plays{
-    font-weight: 700;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
 }
@@ -264,7 +329,35 @@
 }
 
 @media (max-width: 760px){
-    .rw-hero{ min-height: 340px; }
+    .rw-hero{ min-height: 320px; }
     .rw-grid{ grid-template-columns: 1fr; }
+    .rw-stats{ gap: 12px 28px; }
     .rw-stats strong{ font-size: 34px; }
+    .rw-controls{ width: 100%; }
+    .rw-stepper{ flex: 1; }
+    .rw-stepper input[type="date"]{ flex: 1; min-width: 0; text-align: center; }
+}
+
+/* Stats shown without the 3D hero (a friend's read-only view): a row of tiles */
+.rw > .rw-stats{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 0;
+}
+
+.rw > .rw-stats div{
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.rw > .rw-stats strong{
+    font-size: 32px;
+    text-shadow: none;
+}
+
+.rw > .rw-stats span{
+    text-shadow: none;
 }

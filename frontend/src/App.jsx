@@ -9,7 +9,7 @@ function App() {
     // user is the object returned by Django: {id, username, is_staff, spotify_connected}
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
-    const [view, setView] = useState('entry')
+    const [view, setView] = useState('entry')   // 'entry' | 'login' | 'signup' (while signed out)
 
     // On page load, ask Django whether a session already exists (keeps you logged in on refresh,
     // and after returning from the Spotify login redirect).
@@ -59,8 +59,9 @@ function App() {
     return (
         <>
             {user ? (<Homepage user={user} onLogout={logout} onUserDeletion={userDeletion} onAdminDeletion={adminDeletion} />)
-                : view === "login"? (<Login onSuccess={setUser} />)
-                : (<Entrypage onSignIn={() => setView('login')} />)}
+                : view !== "entry" ? (<Login key={view} initialMode={view === "signup" ? "Sign Up" : "Login"}
+                                            onSuccess={setUser} onBack={() => setView('entry')} />)
+                : (<Entrypage onSignIn={() => setView('login')} onSignUp={() => setView('signup')} />)}
         </>
     )
 }
