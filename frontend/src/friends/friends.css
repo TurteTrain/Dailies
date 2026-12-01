@@ -104,19 +104,3 @@
     font-size: 13px;
     color: #6b6b6b;
 }
-
-.hp-badge{
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 20px;
-    height: 20px;
-    margin-left: 8px;
-    padding: 0 6px;
-    border-radius: 50px;
-    background: #ffffff;
-    color: #14833b;
-    font-size: 12px;
-    font-weight: 800;
-    box-sizing: border-box;
-}

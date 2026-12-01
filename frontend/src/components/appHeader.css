@@ -1,0 +1,135 @@
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 13, 16, 0.78);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border);
+}
+
+.app-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 1120px;
+    height: 64px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.app-brand {
+    display: inline-flex;
+    padding: 4px;
+    margin-left: -4px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    cursor: pointer;
+}
+
+.app-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+
+.app-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.app-tab:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.app-tab.active {
+    color: var(--text);
+    font-weight: 600;
+    background: var(--surface-2);
+}
+
+.app-tab.active .icon {
+    color: var(--brand-ink);
+}
+
+.app-account {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.app-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 0 0;
+    margin-right: 4px;
+    border-right: 1px solid var(--border);
+    text-align: left;
+}
+
+.app-user-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.app-user-name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.app-user-role {
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.app-main {
+    flex: 1;
+    width: 100%;
+}
+
+/* Phones: logo + account on the first row, the tabs get their own scrollable row */
+@media (max-width: 760px) {
+    .app-header-inner {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 0;
+        padding: 10px 16px 0;
+    }
+    .app-brand { order: 1; }
+    .app-account { order: 2; margin-left: auto; }
+    .app-nav {
+        order: 3;
+        flex-basis: 100%;
+        margin: 8px -16px 0;
+        padding: 0 12px 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .app-tab { padding: 0 10px; gap: 6px; }
+    .app-user-text { display: none; }
+    .app-user { border-right: none; padding: 0; margin: 0; }
+    .app-logout span { display: none; }
+}
